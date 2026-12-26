@@ -52,6 +52,9 @@ def test_misspelt_month_is_read_and_missing_day_is_not():
 def test_each_finding_is_recognised_and_removed_from_the_issue(line, finding):
     assert read_findings([line]) == [(finding, 'handling of the leak.')]
 
+def test_a_finding_word_inside_the_issue_is_ignored():
+    line = 'There was maladministration in the landlord’s handling of the complaint and the level of redress.'
+    assert read_findings([line]) == [('maladministration', 'handling of the complaint and the level of redress.')]
 
 def test_introductory_line_applies_to_the_lines_below():
     lines = ['We found:', 'There was maladministration in the landlord’s:', 'Handling of the leak.', 'Record keeping.',
@@ -59,8 +62,17 @@ def test_introductory_line_applies_to_the_lines_below():
     assert read_findings(lines) == [('maladministration', 'Handling of the leak.'),
                                     ('maladministration', 'Record keeping.')]
 
+def test_a_list_inside_a_list_keeps_the_finding():
+    lines = ['There was reasonable redress in the landlord’s:', 'Handling of repairs, including:', 'Damp.', 'Windows.']
+    assert read_findings(lines) == [('reasonable redress', 'Damp.'), ('reasonable redress', 'Windows.')]
+
+def test_redress_wording_is_removed_from_the_issue():
+    line = 'The landlord made an offer of redress which satisfactorily resolved the errors in its handling of the leak.'
+    assert read_findings([line]) == [('reasonable redress', 'handling of the leak.')]
 
 def test_compensation_does_not_count_the_breakdown_twice():
     assert read_compensation(['Pay the resident £1,450, made up of:', '£1,400 for the leak.', '£50 for the delay.']) == 1450
     assert read_compensation(['Pay £50 for the delay.', 'Pay £75 for the complaint handling.']) == 125
+    assert read_compensation(['Pay the resident £300.', 'If the landlord has paid £50 already, it may deduct this.']) == 300
+    assert read_compensation(['Offer the resident compensation of £500.']) == 500
     assert read_compensation(['Apologise to the resident.']) is None

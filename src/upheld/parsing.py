@@ -58,10 +58,10 @@ def read_header(lines):
     match = DATE.search(header)
     return layout, ' '.join(match.groups()) if match else None
 
-# How each finding is worded. The order matters: 'severe maladministration' must be tried before 'maladministration'
+# How each finding is worded
 FINDINGS = {
     'outside jurisdiction': r'jurisdiction|(may|will|can|did) ?not (be )?(consider|investigate)',
-    'resolved with intervention': r'5[35] ?[.(]? ?c\b|intervention',
+    'resolved with intervention': r'5[35] ?[.(]? ?c\b|(redress.*)?intervention',
     'reasonable redress': r'redress|reasonable remedy|5[35] ?[.(]? ?b\b',
     'no maladministration': r'\b(no|not)\b[^.]{0,30}(maladministration|service failure)',
     'severe maladministration': r'severe maladministration',
@@ -74,18 +74,18 @@ NOT_ISSUE = re.compile(
     r'^.*?(maladministration|service failure|redress|reasonable remedy|satisfactorily resolve[sd])'
     r'(.*?opinion.*?resolve[sd]?)?\W*'
     r'((by|for|from|in|with|on|of|to|the|its|their|his|her|respect|relation|regards?|regarding|concerning|offered'
-    r'|service failures?|(failings )?identified|landlords?|landlord’s|complaints? (about|concerning)|satisfactorily)\s+)*'
+    r'|service failures?|(errors?|failures?|failings)(?= (in|of|identified))|identified|acknowledge|which'
+    r'|resolve[sd]?|landlords?|landlord’s|complaints? (about|concerning)|satisfactorily)\s+)*'
     r'|,? satisfactorily.*$', re.I)
 
 # The first amount after a word like 'pay'. Breakdown lines ('£50 for the delay') don't match, so nothing counts twice
-PAYMENT = re.compile(r'(?:\bpays?\b|^paid|has paid|payment of)[^£]*£ ?(\d[\d,]*(?:\.\d\d)?)', re.I)
+PAYMENT = re.compile(r'(?:\bpays?\b|^paid|^offer|evidence.*has paid|payment of)[^£]*£ ?(\d[\d,]*(?:\.\d\d)?)', re.I)
 
 
 def finding_level(line):
-    """The finding a line states, or None."""
-    for level, pattern in FINDINGS.items():
-        if re.search(pattern, line.lower()):
-            return level
+    """The finding a line states first, or None. Later words can belong to the issue ('... and the level of redress')."""
+    starts = {level: match.start() for level, pattern in FINDINGS.items() if (match := re.search(pattern, line.lower()))}
+    return min(starts, key=starts.get) if starts else None
 
 
 def read_findings(lines):
@@ -100,7 +100,7 @@ def read_findings(lines):
 
         # A line like 'There was maladministration in the landlord's:' applies to the lines after it
         if re.search(r'(:|landlord’s)\W*$', line):
-            lead = level
+            lead = level or lead
         elif level or lead:
             findings.append((level or lead, NOT_ISSUE.sub('', line)))
     return findings
