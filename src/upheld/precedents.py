@@ -1,6 +1,9 @@
 """Find past decisions like a tenant's case, with how they ended and what was paid.
+
+Usage: python -m upheld.precedents    (builds and saves the search index)
 """
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -21,7 +24,7 @@ def load_cases():
 
 def build_index(cases):
     """Everything a search needs: the cases without their long texts, the fitted TF-IDF and one vector per case."""
-    tfidf = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+    tfidf = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, dtype=np.float32)
     vectors = tfidf.fit_transform(cases['facts'])
     return cases.drop(columns='facts'), tfidf, vectors
 
@@ -35,7 +38,7 @@ def search(text, index, k=5):
 
 def main():
     index = build_index(load_cases())
-    joblib.dump(index, INDEX_PATH)
+    joblib.dump(index, INDEX_PATH, compress=3)
     print(f'{len(index[0]):,} cases, {INDEX_PATH.stat().st_size / 1e6:.0f} MB')
 
 

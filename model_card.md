@@ -6,7 +6,7 @@ pipeline_tag: text-classification
 tags: [housing, legal, uk]
 ---
 
-# Upheld: how would the Housing Ombudsman rule?
+# Upheld: How would the Housing Ombudsman rule?
 
 Given one issue in a complaint against a UK social landlord and the facts of the case, this model gives the probability of each
 finding by the Housing Ombudsman: not upheld, service failure, maladministration or severe maladministration.
@@ -35,7 +35,8 @@ Brackets show 95% confidence intervals, resampling whole cases.
 - It rarely recognises severe maladministration (2 of 28 cases in validation). A low probability does not mean a case is not serious.
 - It is weakest on complaint handling (validation AUC 0.64, against 0.74 for repairs, leaks and damp).
 - It learned from cases that reached the Ombudsman. Most complaints never do, so they may turn out differently.
-- It reads the facts as the Ombudsman's report describes them. Text written by a tenant is different and has not been tested.
+- It reads the facts as the Ombudsman's report describes them. For text written by a
+  tenant, use [upheld-story-modernbert](https://huggingface.co/samaddmirzaa/upheld-story-modernbert).
 - Years in the facts must be shifted so that the latest event is in 2025, as in training (`shift_years` in the project's code).
 
 ## Training data

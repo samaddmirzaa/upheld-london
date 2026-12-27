@@ -1,20 +1,21 @@
 """Upheld: a Web Page where a Tenant describes a Problem and gets a Report and a Letter."""
 from collections import Counter
 from datetime import date
-from functools import partial
 from uuid import uuid4
 
 import gradio as gr
 import joblib
+import spaces
 import torch
+from huggingface_hub import hf_hub_download
 from langgraph.types import Command
 
 from upheld.assistant import case_reader, get_llm, letter_writer
-from upheld.decisions import DATA
 from upheld.model import FindingModel, chances
-from upheld.precedents import INDEX_PATH
 from upheld.workflow import build_workflow
 
+MODEL = 'samaddmirzaa/upheld-story-modernbert'  # on the Hugging Face Hub, with the search index
+MIN_WORDS = 20  # with less than this, the AI fills the letter with things the tenant never said
 DAILY_LIMIT = 200  # button clicks for all visitors together, so that nobody can run up the AWS bill
 STAGES = [  # what the tenant sees, and the name that workflow.py knows. The second one must not change
     ("I haven't made a Formal Complaint", 'no complaint yet'),
@@ -37,10 +38,17 @@ EMERGENCY = """### This sounds Urgent
 If anyone is in Danger, call **999**. If you smell Gas, call **0800 111 999**. Phone your Landlord's Emergency Line now.
 Don't wait for a Letter."""
 
-model = FindingModel(pretrained=False).to('cuda' if torch.cuda.is_available() else 'cpu')
-model.load_state_dict(torch.load(DATA / 'models' / 'calibrated_story_model.pt', map_location='cpu'))
-workflow = build_workflow(case_reader(get_llm()), letter_writer(get_llm()), partial(chances, model), joblib.load(INDEX_PATH))
+model = FindingModel.from_pretrained(MODEL, strict=True).to('cuda' if torch.cuda.is_available() else 'cpu')
+index = joblib.load(hf_hub_download(MODEL, 'precedents.joblib'))
 clicks = Counter()
+
+
+@spaces.GPU(duration=10)  # Hugging Face lends a GPU for this function only. On other computers this line does nothing
+def case_chances(issues, story, year):
+    return chances(model, issues, story, year)
+
+
+workflow = build_workflow(case_reader(get_llm()), letter_writer(get_llm()), case_chances, index)
 
 
 def capital(text):
@@ -109,8 +117,8 @@ def run(step, thread):
 
 
 def begin(story, stage, old_thread):
-    if not story.strip():
-        raise gr.Error('Please describe the Problem first.')
+    if len(story.split()) < MIN_WORDS:
+        raise gr.Error(f'Please tell us more about the Problem, in at least {MIN_WORDS} words.')
     workflow.checkpointer.delete_thread(old_thread)
     new_thread = uuid4().hex
     return {thread: new_thread, **run({'message': story, 'story': story, 'stage': stage, 'today': date.today()}, new_thread)}
