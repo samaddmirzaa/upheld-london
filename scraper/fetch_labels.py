@@ -25,16 +25,6 @@ FACETS = {
                                        "information-and-data-management", "managing-relations",
                                        "moving-buying-selling-home", "occupancy-rights", "planned-works",
                                        "responsive-repairs-activity", "retired"]),
-    "order": ("decision-order", ["apology", "case-review", "compensation", "other", "policy-review",
-                                 "process-change", "repairs", "staff-training",
-                                 "take-specific-action-non-repair"]),
-    "landlord_type": ("decision-type", ["abbeyfield", "almshouse", "co-operative", "deregistered-from-rsh",
-                                        "for-profit", "housing-association", "local-authority-almo-or-tmo",
-                                        "voluntary"]),
-    "tenure": ("decision-tenure", ["applicant", "assured", "assured-shorthold-tenancy", "assured-tenancy",
-                                   "co-operative", "flexible-tenancy", "freeholder", "introductory-tenancy",
-                                   "leaseholder", "licence", "other", "secure", "secure-tenancy",
-                                   "shared-ownership"]),
 }
 LINK = re.compile(r"""href=['"](https://www\.housing-ombudsman\.org\.uk/decisions/[^'"]+)['"]""")
 
@@ -50,7 +40,7 @@ def search(http, field, value, page):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--facets", nargs="+", default=["outcome", "category", "order"])
+    ap.add_argument("--facets", nargs="+", default=["outcome", "category"])
     args = ap.parse_args()
 
     con = connect()

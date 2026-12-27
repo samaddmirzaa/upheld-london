@@ -119,7 +119,3 @@ def connect() -> sqlite3.Connection:
 
 def gz(text: str) -> bytes:
     return gzip.compress(text.encode("utf-8"), compresslevel=6)
-
-
-def ungz(blob: bytes) -> str:
-    return gzip.decompress(blob).decode("utf-8")
