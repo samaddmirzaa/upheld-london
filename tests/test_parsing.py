@@ -42,6 +42,11 @@ def test_plural_decision_heading_keeps_findings_out_of_the_facts():
     assert sections['complaint'] == ['A leak.']
     assert sections['decision'] == ['We found service failure.']
 
+def test_the_title_decision_is_part_of_the_header():
+    sections = split_sections('<p>Decision</p><table><tr><td>Case ID</td><td>202500001</td></tr>'
+                              '<tr><td>Date</td><td>5 March 2026</td></tr></table><p>Background</p>')
+    assert read_header(sections['header']) == ('new', '5 Mar 2026')
+
 def test_misspelt_month_is_read_and_missing_day_is_not():
     assert read_header(['Example Homes', '13 Janurary 2022']) == ('old', '13 Jan 2022')
     assert read_header(['Example Homes', 'February 2023']) == ('old', None)

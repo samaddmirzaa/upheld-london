@@ -10,7 +10,7 @@ BLOCKS = ['h1', 'h2', 'h3', 'h4', 'p', 'li', 'td', 'th']
 HEADINGS = {
     'complaint': r'the complaint|what the complaint is about',
     'background': r'background( and summary of events)?|summary of events|the complaint procedure',
-    'decision': r'(our |jurisdiction(al)? )?(determinations?|decisions?)( \(.*\))?',
+    'decision': r'((our )?determinations?|our decisions?|jurisdiction(al)? (determination|decision))( \(.*\))?',
     'orders': r'orders?( and recommendations?)?|putting things right',
     'other': r'our approach|jurisdiction|scope.*|assessment.*|(summary of )?reasons|recommendations?'
              r'|our investigation|what we (found|have|did).*|learning',
