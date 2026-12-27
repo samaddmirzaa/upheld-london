@@ -1,10 +1,12 @@
 """ModernBERT with our own head on top: one score for each finding level."""
+import pandas as pd
 import torch
 from huggingface_hub import PyTorchModelHubMixin
 from torch import nn
 from transformers import AutoConfig, AutoModel
 
-from upheld.data import MODEL_NAME
+from upheld.data import MODEL_NAME, make_loader
+from upheld.dataset import shift_years
 
 
 class FindingModel(nn.Module, PyTorchModelHubMixin):
@@ -27,6 +29,7 @@ class FindingModel(nn.Module, PyTorchModelHubMixin):
         average = (tokens * mask).sum(dim=1) / mask.sum(dim=1)
         return self.head(self.dropout(average))
 
+
 def predict(model, loader):
     """Probabilities of the four levels, one row per issue, in the loader's order."""
     device = next(model.parameters()).device
@@ -34,3 +37,9 @@ def predict(model, loader):
     with torch.inference_mode(), torch.autocast(device.type, dtype=torch.bfloat16):
         logits = torch.cat([model(**inputs.to(device)) for inputs, _ in loader])
     return logits.float().softmax(dim=1).cpu().numpy()
+
+
+def chances(model, issues, story, year):
+    """The chance that each issue is upheld, from a tenant's own words. The years are shifted, as they were in training."""
+    df = pd.DataFrame({'issue': issues, 'facts': shift_years(story, year), 'level': 0})
+    return (1 - predict(model, make_loader(df, batch_size=8))[:, 0]).astype(float).round(2).tolist()

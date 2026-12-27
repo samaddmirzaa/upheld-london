@@ -26,8 +26,11 @@ COMPLAINT_RULES = [
 HAZARD_RULES = [
     Rule('investigate the hazard', 'hazard_reported', 'hazard_investigated', 10),
     Rule('send a written summary of the investigation', 'hazard_investigated', 'summary_received', 3),
-    Rule('make the home safe', 'hazard_investigated', 'made_safe', 5),
+    Rule('make the home safe if the inspection found a serious danger', 'hazard_investigated', 'made_safe', 5),
 ]
+
+CODE = "the Housing Ombudsman's Complaint Handling Code"
+AWAAB = "Awaab's Law"
 
 # A law only covers complaints and hazards that the landlord was told about from this date
 CODE_STARTS = date(2024, 4, 1)
@@ -72,14 +75,16 @@ def find_deadlines(events, hazard=None, today=None):
     if events.get('complaint_made', date.min) >= CODE_STARTS:
         # A complaint that arrives at the weekend counts as received on the next working day. The landlord can't gain time by
         # not acknowledging it, so the answer is due after both periods
-        results += check(COMPLAINT_RULES, events, today, weekend='forward', chain=True)
+        lines = check(COMPLAINT_RULES, events, today, weekend='forward', chain=True)
+        results += [{**line, 'law': CODE} for line in lines]
     if hazard and events.get('hazard_reported', date.min) >= HAZARD_LAW_STARTS[hazard]:
         if hazard == 'emergency':
             due = events['hazard_reported'] + timedelta(days=1)
-            results.append(result('make the emergency safe within 24 hours', due, events.get('made_safe'), today))
+            lines = [result('make the emergency safe within 24 hours', due, events.get('made_safe'), today)]
         else:
             # Awaab's Law starts counting on the first working day after the report. What follows depends on what is found
-            results += check(HAZARD_RULES, events, today, weekend='backward', chain=False)
+            lines = check(HAZARD_RULES, events, today, weekend='backward', chain=False)
+        results += [{**line, 'law': AWAAB} for line in lines]
     return results
 
 
