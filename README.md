@@ -48,14 +48,14 @@ Data, used once.
 
 Brackets show 95% Confidence Intervals, Resampling whole Cases.
 
-- **A Good Test Score hid a Failure.** On Tenants' Stories the first Model gave "Severe" a Chance of 34%, when it happens in 1% of
+- A Good Test Score hid a Failure. On Tenants' Stories the first Model gave "Severe" a Chance of 34%, when it happens in 1% of
   Issues. Training on Retold Cases, with the Ombudsman's real Findings as Labels, fixed it.
-- **Right on Average, Wrong for each Person.** The Least Likely Group was told 27% and 44% of them were Upheld. Temperature Scaling
+- Right on Average, Wrong for each Person. The Least Likely Group was told 27% and 44% of them were Upheld. Temperature Scaling
   brought all five Groups within 6 Points.
-- **The LLM Invented Dates.** It turned "in March" into 1 March, even when told NOT to. Code now keeps a Date only if the Tenant wrote
+- The LLM Invented Dates. It turned "in March" into 1 March, even when told NOT to. Code now keeps a Date only if the Tenant wrote
   that Day, or if it is from the last Week.
-- **Newer wasn't Better.** TF-IDF found the right Case in the Top 5 for 81% of Stories, against 58% for the Embedding Model I tested.
-- **An Unknown Date is NOT a Missed Deadline.** The first Version accused Landlords of Missing Deadlines when the Tenant simply hadn't
+- Newer wasn't Better. TF-IDF found the right Case in the Top 5 for 81% of Stories, against 58% for the Embedding Model I tested.
+- An Unknown Date is NOT a Missed Deadline. The first Version accused Landlords of Missing Deadlines when the Tenant simply hadn't
   given the Date. Now the App only says what the Facts Prove.
 
 The [Notebooks](notebooks) show every Step, each ending with its Findings and Decisions.
