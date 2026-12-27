@@ -1,6 +1,5 @@
 """Shared helpers for the Housing Ombudsman scraper.
 
-Politeness rules (the site is a public body recovering from an IT incident):
 - one connection, at most ~1 request per second (MIN_INTERVAL)
 - identify ourselves with a clear User-Agent
 - back off on 429/5xx and honour Retry-After

@@ -1,18 +1,5 @@
 # scraper/ – download the Housing Ombudsman decisions
 
-Put this folder inside your project (`upheld/scraper/`). Data is written to
-`upheld/data/raw/ombudsman.sqlite`, which `.gitignore` keeps out of GitHub.
-
-## Run (in Anaconda Prompt, from the project folder, with the env active)
-
-```
-conda activate upheld
-cd path\to\upheld
-python scraper\build_index.py        # ~30 s: lists all 18,334 decision URLs from the sitemaps
-python scraper\fetch_decisions.py    # ~6 h: downloads every report (resumable)
-python scraper\fetch_labels.py       # ~1.5 h: outcome / category / order tags (run AFTER the above)
-```
-
 Check progress any time, in a second Anaconda Prompt window:
 
 ```

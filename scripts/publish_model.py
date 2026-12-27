@@ -1,6 +1,4 @@
 """Publish the calibrated model and its model card on the Hugging Face Hub, then check the published copy.
-
-Usage: python scripts/publish_model.py    (sign in first with: hf auth login)
 """
 import numpy as np
 import pandas as pd

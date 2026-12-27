@@ -1,6 +1,4 @@
 """Train the model on the GPU and keep the epoch with the best validation QWK.
-
-Usage: python -m upheld.train
 """
 import time
 

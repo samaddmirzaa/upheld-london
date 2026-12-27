@@ -1,6 +1,4 @@
-"""Build data/processed/issues.parquet, the training table: one row per complaint issue.
-
-Usage: python -m upheld.dataset
+"""Build dataset, the training table: one row per complaint issue.
 """
 import re
 

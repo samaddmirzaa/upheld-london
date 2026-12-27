@@ -1,6 +1,4 @@
 """Find past decisions like a tenant's case, with how they ended and what was paid.
-
-Usage: python -m upheld.precedents    (builds and saves the search index)
 """
 import joblib
 import pandas as pd

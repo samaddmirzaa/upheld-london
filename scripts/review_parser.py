@@ -1,6 +1,4 @@
-"""Check the parser by hand on 60 random reports. Verdicts are saved to gold/parser_review.csv.
-
-Usage: python scripts/review_parser.py    (type q to stop; run it again to continue)
+"""Check the parser by hand on 60 random reports
 """
 import gzip
 import sqlite3

@@ -1,6 +1,4 @@
 """Pass 2: download each decision page and keep only the report (<main id="main-content">).
-
-
 """
 import argparse
 import time

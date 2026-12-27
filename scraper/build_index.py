@@ -1,5 +1,4 @@
 """Pass 1: list every published decision URL from the site's public XML sitemaps.
-
 """
 import random
 import re

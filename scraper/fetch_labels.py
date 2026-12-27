@@ -1,4 +1,4 @@
-"""Pass 3: decision-level tags from the site's own search filters.
+"""Pass 3: Decision-level tags from the site's own search filters.
 
 The archive's filter form posts to admin-ajax.php (action=search_decisions), which
 robots.txt explicitly allows. Paging through each filter value tells us which

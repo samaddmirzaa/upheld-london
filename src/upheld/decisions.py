@@ -1,6 +1,4 @@
-"""Parse every stored report into data/interim/decisions.parquet: one row per decision.
-
-Usage: python -m upheld.decisions
+"""Parse every stored report, one row per decision.
 """
 import gzip
 import sqlite3
