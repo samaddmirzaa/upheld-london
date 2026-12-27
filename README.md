@@ -48,8 +48,6 @@ Data, used once.
 
 Brackets show 95% Confidence Intervals, Resampling whole Cases.
 
-## What went Wrong, and what I Did
-
 - **A Good Test Score hid a Failure.** On Tenants' Stories the first Model gave "Severe" a Chance of 34%, when it happens in 1% of
   Issues. Training on Retold Cases, with the Ombudsman's real Findings as Labels, fixed it.
 - **Right on Average, Wrong for each Person.** The Least Likely Group was told 27% and 44% of them were Upheld. Temperature Scaling
@@ -69,18 +67,6 @@ The [Notebooks](notebooks) show every Step, each ending with its Findings and De
 - The Test Stories were looked at twice, before and after the Temperature Scaling.
 - On Short Stories, ModernBERT's Lead over TF-IDF is Likely but NOT Proven: 0.035 AUC on Validation (-0.001 to 0.068).
 - The Legal Rules were checked in December 2026: the Complaint Handling Code and Awaab's Law, with the Hazards added that November.
-
-## Run it Yourself
-
-You need Python 3.12 and AWS Credentials that can use Amazon Nova 2 Lite in London (`eu-west-2`).
-
-```
-git clone https://github.com/samaddmirzaa/upheld-london
-cd upheld-london
-pip install -e ".[train,assistant,app]" pytest
-pytest
-python app.py
-```
 
 The [Model](https://huggingface.co/samaddmirzaa/upheld-story-modernbert) and the Search Index download by themselves.
 
