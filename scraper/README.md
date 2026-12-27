@@ -1,29 +1,14 @@
-# scraper/ – download the Housing Ombudsman decisions
+# Downloading the decisions
 
-Check progress any time, in a second Anaconda Prompt window:
+Three steps, run once from the project folder. Each one saves to `data/raw/ombudsman.sqlite` as it goes. If it stops, run the same
+command again: what is already saved is skipped.
 
-```
-python scraper\status.py
-```
+| Step | Command | What it saves |
+|---|---|---|
+| 1 | `python scraper/build_index.py` | The address of every published decision, from the site's sitemaps |
+| 2 | `python scraper/fetch_decisions.py` | The report on each page, compressed |
+| 3 | `python scraper/fetch_labels.py` | The outcome labels from the site's own search filters |
 
-## If it stops
+`common.py` holds the shared code: about one request a second, longer waits after an error, and a stop after ten failures.
 
-Laptop slept, Wi-Fi dropped, you pressed Ctrl+C: just run the same command again. Pages
-already saved are skipped. For the overnight run, keep the laptop plugged in and set
-Windows sleep to "Never" (Settings → System → Power) until it finishes.
-
-## Files
-
-| File | Job |
-|---|---|
-| `common.py` | Shared polite HTTP client (≈1 request/s, back-off, stop after 10 failures) and the SQLite schema |
-| `build_index.py` | Pass 1: sitemaps → `urls` table (shuffled order, seed 42) |
-| `fetch_decisions.py` | Pass 2: each page → `pages` table (report HTML, gzipped) |
-| `fetch_labels.py` | Pass 3: the archive's filter search → `tags` table |
-| `status.py` | Progress report |
-
-## Rules we follow
-
-robots.txt allows these pages and the search endpoint; one connection at a time; clear
-User-Agent; the login-only JSON API is not used. The report text has no stated reuse
-licence, so the database stays private: publish code, derived labels and models only.
+The scraper follows the site's `robots.txt`, uses one connection and says who it is. The text of the reports is not published here.

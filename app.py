@@ -56,12 +56,17 @@ def capital(text):
     return text[:1].upper() + text[1:]
 
 
+def written(day):
+    """A date without a zero in front: 2 November 2026."""
+    return f'{day.day} {day:%B %Y}'
+
+
 def show_facts(facts):
     """What the assistant understood, and what it still wants to know."""
     case = facts['case']
     lines = [EMERGENCY] if case['hazard'] == 'emergency' else []
     lines += ['### Is this Right?', '**Problems:** ' + '; '.join(capital(issue) for issue in case['issues'] or ['none found'])]
-    lines += [f'**{name.replace("_", " ").title()}:** {day:%d %B %Y}' for name, day in case.items() if isinstance(day, date)]
+    lines += [f'**{name.replace("_", " ").title()}:** {written(day)}' for name, day in case.items() if isinstance(day, date)]
     if facts['questions']:
         lines += ['### Please Tell Us', '\n'.join(f'- {question}' for question in facts['questions'])]
     return '\n\n'.join(lines)
@@ -72,15 +77,16 @@ def show_report(report):
     lines = ['### Legal Deadlines']
     if report['deadlines']:
         lines.append('\n'.join(['| Your Landlord had to | By | Result | Rule |', '|---|---|---|---|'] + [
-            f'| {capital(line["duty"])} | {line["due"]:%d %B %Y} | {line["status"].title()}'
-            + (f', {line["working_days_late"]} Working Days Late' if line['working_days_late'] else '')
+            f'| {capital(line["duty"])} | {written(line["due"])} | '
+            + (f'{line["status"].split()[0].title()}, {line["working_days_late"]} Working Days Late' if line['working_days_late']
+               else line['status'].title())
             + f' | {capital(line["law"])} |'
             for line in report['deadlines']]))
         lines.append('"Missed" is only right if your Landlord did not tell you that it needed more time.')
     else:
         lines.append('We found no Deadline that we can check with these Facts.')
     if 'ombudsman_deadline' in report:
-        lines.append(f'**Go to the Housing Ombudsman by {report["ombudsman_deadline"]:%d %B %Y}.** Later may be too late.')
+        lines.append(f'**Go to the Housing Ombudsman by {written(report["ombudsman_deadline"])}.** Later may be too late.')
 
     if report['chances']:
         lines += ['### If the Ombudsman Investigates', '\n'.join(

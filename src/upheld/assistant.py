@@ -1,4 +1,4 @@
-"""The assistant that helps a tenant with a case"""
+"""The assistant that helps a tenant with a case. It needs AWS credentials: set AWS_PROFILE first."""
 import re
 from datetime import date
 from typing import Annotated, Literal
@@ -42,9 +42,8 @@ CASE_PROMPT = ChatPromptTemplate([
     ('system', '''You fill in a form from the message of a tenant of a social landlord in England. Today is {today:%A %d %B %Y}.
 Only use what the tenant says.
 
-Issues: describe each separate problem in 4 to 12 words, the way the Housing Ombudsman does, such as "handling of a leak from the
-roof and repairs to the bathroom ceiling" or "response to reports of asb by a neighbour". Leave out how the landlord dealt with
-the complaint itself, because that is checked separately.
+Issues: describe each separate problem in 4 to 12 words, the way the Housing Ombudsman does: "handling of" or "response to", then
+what is wrong and where. Leave out how the landlord dealt with the complaint itself, because that is checked separately.
 
 Hazard:
 - emergency: a danger that can't wait a day, such as a gas leak, bare wires, no water or a front door that won't lock
