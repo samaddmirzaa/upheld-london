@@ -1,4 +1,4 @@
-"""The assistant that helps a tenant with a case. It needs AWS credentials: set AWS_PROFILE first."""
+"""The assistant that helps a tenant with a case"""
 import re
 from datetime import date
 from typing import Annotated, Literal
