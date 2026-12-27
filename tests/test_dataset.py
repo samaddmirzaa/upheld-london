@@ -28,7 +28,7 @@ def test_split_follows_the_date_and_keeps_a_case_together():
 def test_unusable_issues_are_dropped():
     df = build(pd.DataFrame([decision('1', '2025-05-01', [
         ('maladministration', 'the complaint and the level of redress'), ('service failure', 'record keeping.'),
-        ('reasonable redress', 'complaint'), ('maladministration', 'a leak')])]))
+        ('reasonable redress', 'complaint'), ('no maladministration', 'landlord.'), ('maladministration', 'a leak')])]))
     assert df['issue'].tolist() == ['a leak']
 
 
@@ -37,6 +37,10 @@ def test_the_ombudsmans_own_words_are_removed_from_the_facts():
     df = build(pd.DataFrame([decision('1', '2025-05-01', [('maladministration', 'a leak')], complaint)]))
     assert df['facts'][0] == 'The complaint is about a leak.\n\nThe resident reported a leak.'
 
+def test_the_ombudsmans_verdict_is_removed_from_the_facts():
+    complaint = 'The complaint is about a leak. We have found maladministration. The landlord offered £50.'
+    df = build(pd.DataFrame([decision('1', '2025-05-01', [('maladministration', 'a leak')], complaint)]))
+    assert df['facts'][0].startswith('The complaint is about a leak. The landlord offered £50.')
 
 def test_issue_text_is_cleaned():
     assert clean_issue('The landlord’s handling of a leak; and') == 'handling of a leak'

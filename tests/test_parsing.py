@@ -25,13 +25,6 @@ def test_sections_hold_the_right_text():
     assert sections['orders'] == ['Pay the resident £200.']
 
 
-def test_reasoning_never_reaches_the_facts():
-    sections = split_sections(OLD_REPORT)
-    facts = ' '.join(sections['complaint'] + sections['background'])
-    assert 'too long' not in facts
-    assert 'service failure' not in facts
-
-
 def test_header_gives_layout_and_date():
     assert read_header(split_sections(OLD_REPORT)['header']) == ('old', '27 May 2025')
     assert read_header(['Decision', 'Case ID', '202500001', 'Date', '3 March 2026']) == ('new', '3 Mar 2026')

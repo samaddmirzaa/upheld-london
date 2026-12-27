@@ -23,8 +23,8 @@ LEVELS = {
 # Decisions before VAL_START train the model, the next two months tune it, and the rest are the final test
 VAL_START, TEST_START = '2026-01-01', '2026-03-01'
 
-# Issues that can't be used: they contain the finding, or only the Ombudsman raises them, once it has found a failing
-UNUSABLE = r'maladministration|service fail|redress|record[- ]?keeping|information management'
+# Issues that can't be used: they contain the finding, name no issue ('landlord'), or are only raised by the Ombudsman
+UNUSABLE = r'maladministration|service fail|redress|record[- ]?keeping|information management|^landlord$'
 
 # The many ways to say 'complaint handling'. The wording hints at the finding, so all of them become the same issue
 COMPLAINT_HANDLING = re.compile(
@@ -33,9 +33,11 @@ COMPLAINT_HANDLING = re.compile(
 
 # 'The Ombudsman has also considered the landlord's complaint handling.' A tenant would never write this
 ADDED_BY_OMBUDSMAN = re.compile(
-    r'[^.\n]*\b(the ombudsman|we|(this|the) (service|investigation|report))\b[^.\n]*'
-    r'\b(consider|investigat|assess|address|look|finding)[^.\n]*\.?|[^.\n]*also been considered\.?', re.I)
+    r'\b(the ombudsman|we|(this|the) (service|investigation|report))\b.*\b(consider|investigat|assess|address|look|finding)'
+    r'|also been considered', re.I)
 
+# Sentences in the facts where the Ombudsman states a finding: 'We have found maladministration.'
+VERDICT = re.compile(r'maladministration|\bwe (have )?f(ou|i)nd\b', re.I)
 
 def clean_issue(text):
     """'The landlord’s handling of a leak; and' -> 'handling of a leak'."""
@@ -44,9 +46,18 @@ def clean_issue(text):
     return 'complaint handling' if COMPLAINT_HANDLING.fullmatch(text) else text
 
 
+def drop_sentences(text, pattern):
+    """Remove every sentence that matches the pattern."""
+    return re.sub(r'[^.\n]+\.?', lambda sentence: '' if pattern.search(sentence[0]) else sentence[0], text)
+
+
 def build(decisions):
     """One row per judged issue, with its level, clean text and split."""
-    df = decisions.dropna(subset='date').explode(['finding', 'issue'], ignore_index=True)
+    df = decisions.dropna(subset='date')
+    facts = [drop_sentences(complaint, ADDED_BY_OMBUDSMAN) + '\n' + background
+             for complaint, background in zip(df['complaint'], df['background'])]
+    df = df.assign(facts=[drop_sentences(text, VERDICT).strip() for text in facts])
+    df = df.explode(['finding', 'issue'], ignore_index=True)
     df['level'] = df['finding'].map(LEVELS)
 
     # 'Redress resolves the complaint' settles the whole case, so it doesn't say which issue it is about
@@ -55,14 +66,11 @@ def build(decisions):
 
     df['issue'] = df['issue'].map(clean_issue)
     df = df[~df['issue'].str.contains(UNUSABLE)]
-    complaint = df['complaint'].str.replace(ADDED_BY_OMBUDSMAN, '', regex=True)
-    df['facts'] = (complaint + '\n' + df['background']).str.strip()
 
     df['split'] = 'train'
     df.loc[df['date'] >= VAL_START, 'split'] = 'val'
     df.loc[df['date'] >= TEST_START, 'split'] = 'test'
     return df[['case_id', 'date', 'layout', 'landlord', 'issue', 'facts', 'level', 'split']].reset_index(drop=True)
-
 
 def main():
     df = build(pd.read_parquet(DECISIONS_PATH))
