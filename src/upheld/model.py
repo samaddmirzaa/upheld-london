@@ -1,4 +1,5 @@
 """ModernBERT with our own head on top: one score for each finding level."""
+import torch
 from torch import nn
 from transformers import AutoModel
 
@@ -20,3 +21,11 @@ class FindingModel(nn.Module):
         mask = attention_mask.unsqueeze(-1)
         average = (tokens * mask).sum(dim=1) / mask.sum(dim=1)
         return self.head(self.dropout(average))
+
+def predict(model, loader):
+    """Probabilities of the four levels, one row per issue, in the loader's order."""
+    device = next(model.parameters()).device
+    model.eval()
+    with torch.inference_mode(), torch.autocast(device.type, dtype=torch.bfloat16):
+        logits = torch.cat([model(**inputs.to(device)) for inputs, _ in loader])
+    return logits.float().softmax(dim=1).cpu().numpy()
