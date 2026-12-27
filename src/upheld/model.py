@@ -1,17 +1,22 @@
 """ModernBERT with our own head on top: one score for each finding level."""
 import torch
+from huggingface_hub import PyTorchModelHubMixin
 from torch import nn
-from transformers import AutoModel
+from transformers import AutoConfig, AutoModel
 
 from upheld.data import MODEL_NAME
 
 
-class FindingModel(nn.Module):
+class FindingModel(nn.Module, PyTorchModelHubMixin):
     """Reads the issue and the facts, and scores the four levels (0 not upheld ... 3 severe)."""
 
-    def __init__(self):
+    def __init__(self, pretrained=True):
         super().__init__()
-        self.body = AutoModel.from_pretrained(MODEL_NAME)
+        # Training starts from ModernBERT's weights. The published model brings its own, so it only needs the structure
+        if pretrained:
+            self.body = AutoModel.from_pretrained(MODEL_NAME)
+        else:
+            self.body = AutoModel.from_config(AutoConfig.from_pretrained(MODEL_NAME))
         self.dropout = nn.Dropout(0.1)
         self.head = nn.Linear(self.body.config.hidden_size, 4)
 
