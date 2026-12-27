@@ -10,7 +10,7 @@ BLOCKS = ['h1', 'h2', 'h3', 'h4', 'p', 'li', 'td', 'th']
 HEADINGS = {
     'complaint': r'the complaint|what the complaint is about',
     'background': r'background( and summary of events)?|summary of events|the complaint procedure',
-    'decision': r'(our |jurisdiction )?(determinations?|decision)( \(.*\))?',
+    'decision': r'(our |jurisdiction(al)? )?(determinations?|decisions?)( \(.*\))?',
     'orders': r'orders?( and recommendations?)?|putting things right',
     'other': r'our approach|jurisdiction|scope.*|assessment.*|(summary of )?reasons|recommendations?'
              r'|our investigation|what we (found|have|did).*|learning',
@@ -63,15 +63,15 @@ FINDINGS = {
     'outside jurisdiction': r'jurisdiction|(may|will|can|did) ?not (be )?(consider|investigate)',
     'resolved with intervention': r'5[35] ?[.(]? ?c\b|(redress.*)?intervention',
     'reasonable redress': r'redress|reasonable remedy|5[35] ?[.(]? ?b\b',
-    'no maladministration': r'\b(no|not)\b[^.]{0,30}(maladministration|service failure)',
+    'no maladministration': r'\b(no|not)\b[^.]{0,30}(maladministration|service fail(ure|ing))',
     'severe maladministration': r'severe maladministration',
-    'service failure': r'service failure',
+    'service failure': r'service fail(ure|ing)',
     'maladministration': r'maladministration',
 }
 
 # Everything around the issue: '... there was maladministration in the landlord's' [handling of the leak]
 NOT_ISSUE = re.compile(
-    r'^.*?(maladministration|service failure|redress|reasonable remedy|satisfactorily resolve[sd])'
+    r'^.*?(maladministration|service fail(ure|ing)|redress|reasonable remedy|satisfactorily resolve[sd])'
     r'(.*?opinion.*?resolve[sd]?)?\W*'
     r'((by|for|from|in|with|on|of|to|the|its|their|his|her|respect|relation|regards?|regarding|concerning|offered'
     r'|service failures?|(errors?|failures?|failings)(?= (in|of|identified))|identified|acknowledge|which'
@@ -94,7 +94,7 @@ def read_findings(lines):
     lead = None
     for line in lines:
         # New layout: the findings end at 'We have made orders for the landlord to put things right'
-        if re.match(r'we have (not )?made', line.lower()):
+        if re.match(r'we have (not )?made .{0,10}(order|recommendation)', line.lower()):
             break
         level = finding_level(line)
 

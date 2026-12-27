@@ -36,6 +36,11 @@ def test_header_gives_layout_and_date():
     assert read_header(split_sections(OLD_REPORT)['header']) == ('old', '27 May 2025')
     assert read_header(['Decision', 'Case ID', '202500001', 'Date', '3 March 2026']) == ('new', '3 Mar 2026')
 
+def test_plural_decision_heading_keeps_findings_out_of_the_facts():
+    sections = split_sections('<p>What the complaint is about</p><ol><li>A leak.</li></ol>'
+                              '<p>Our decisions (determinations)</p><ol><li>We found service failure.</li></ol>')
+    assert sections['complaint'] == ['A leak.']
+    assert sections['decision'] == ['We found service failure.']
 
 def test_misspelt_month_is_read_and_missing_day_is_not():
     assert read_header(['Example Homes', '13 Janurary 2022']) == ('old', '13 Jan 2022')
@@ -51,6 +56,10 @@ def test_misspelt_month_is_read_and_missing_day_is_not():
 ])
 def test_each_finding_is_recognised_and_removed_from_the_issue(line, finding):
     assert read_findings([line]) == [(finding, 'handling of the leak.')]
+
+def test_we_have_made_a_finding_is_not_the_end_of_the_findings():
+    lines = ['We have made a finding of service failure in the landlord’s handling of the leak.', 'We have not made any orders.']
+    assert read_findings(lines) == [('service failure', 'handling of the leak.')]
 
 def test_a_finding_word_inside_the_issue_is_ignored():
     line = 'There was maladministration in the landlord’s handling of the complaint and the level of redress.'
