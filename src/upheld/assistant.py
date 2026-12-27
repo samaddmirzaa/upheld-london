@@ -66,16 +66,18 @@ def get_llm():
 
 
 def said(day, message):
-    """Whether the message names this day, such as 3 November, November 3rd or 3/11."""
-    number, month = rf'\b0?{day.day}(?:st|nd|rd|th)?', f'{day:%b}'
-    return re.search(rf'{number}(?: of)? {month}|{month}[a-z]* {number}\b|{number}[/.-]0?{day.month}\b', message, re.IGNORECASE)
+    """Whether the message names this day, such as 3 November, Nov. 3rd, 3/11 or 2026-11-03."""
+    number, month, gap = rf'\b0?{day.day}(?:st|nd|rd|th)?', f'{day:%b}', r'[\s.,]*(?:of|the)?\s*'
+    spellings = [f'{number}{gap}{month}', rf'{month}[a-z]*{gap}{number}\b', rf'{number}[/.-]0?{day.month}\b', day.isoformat()]
+    return re.search('|'.join(spellings), message, re.IGNORECASE)
 
 
 def drop_guesses(filled):
-    """LLMs turn "in March" into 1 March. Keep a date only if the tenant named it or if it is from the last week."""
+    """LLMs turn "in March" into 1 March. Keep a past date only if the tenant named it or if it is from the last week."""
     case, message, today = filled['case'], filled['message'], filled['today']
     dates = {name: value for name, value in case if isinstance(value, date)}
-    guesses = {name: None for name, day in dates.items() if not said(day, message) and not 0 <= (today - day).days <= 7}
+    guesses = {name: None for name, day in dates.items()
+               if day > today or not (said(day, message) or (today - day).days <= 7)}
     return case.model_copy(update=guesses)
 
 

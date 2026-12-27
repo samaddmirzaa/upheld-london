@@ -72,6 +72,8 @@ def test_only_dates_that_the_tenant_named_are_kept():
         case = Case(issues=[], hazard='none', complaint_made=day)
         return drop_guesses({'case': case, 'message': message, 'today': date(2026, 12, 14)}).complaint_made is not None
 
-    assert all(kept(text, date(2026, 11, 3)) for text in ['on 3 November', 'November 3rd', 'the 3rd of November', '3/11/2026'])
+    spellings = ['3 November', 'Nov. 3rd', 'the 3rd of November', '3/11/2026', '2026-11-03']
+    assert all(kept(text, date(2026, 11, 3)) for text in spellings)
     assert not any(kept(text, date(2026, 11, 3)) for text in ['in November', '13 November', '23/11/2026', 'November 2026'])
     assert kept('I rang yesterday', date(2026, 12, 13))
+    assert not kept('They will come on 20 December', date(2026, 12, 20))
