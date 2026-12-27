@@ -38,14 +38,23 @@ EMERGENCY = """### This sounds Urgent
 If anyone is in Danger, call **999**. If you smell Gas, call **0800 111 999**. Phone your Landlord's Emergency Line now.
 Don't wait for a Letter."""
 
-model = FindingModel.from_pretrained(MODEL, strict=True).to('cuda' if torch.cuda.is_available() else 'cpu')
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+models = {name: FindingModel.from_pretrained(MODEL, strict=True).to(name) for name in {'cpu', device}}
 index = joblib.load(hf_hub_download(MODEL, 'precedents.joblib'))
 clicks = Counter()
 
 
 @spaces.GPU(duration=10)  # Hugging Face lends a GPU for this function only. On other computers this line does nothing
+def gpu_chances(issues, story, year):
+    return chances(models[device], issues, story, year)
+
+
 def case_chances(issues, story, year):
-    return chances(model, issues, story, year)
+    """Visitors who aren't signed in to Hugging Face often have no GPU time left. A story this short also runs well on the CPU."""
+    try:
+        return gpu_chances(issues, story, year)
+    except Exception:
+        return chances(models['cpu'], issues, story, year)
 
 
 workflow = build_workflow(case_reader(get_llm()), letter_writer(get_llm()), case_chances, index)
