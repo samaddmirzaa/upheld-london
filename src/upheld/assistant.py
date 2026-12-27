@@ -1,4 +1,4 @@
-"""The assistant that helps a tenant with a case"""
+"""The assistant that helps a tenant with a case. It needs AWS credentials: set AWS_PROFILE first."""
 import re
 from datetime import date
 from typing import Annotated, Literal
@@ -26,8 +26,6 @@ class Case(BaseModel):
     """The facts of a tenant's case."""
     issues: list[str] = Field(description='each separate problem in 4 to 12 words, starting with "handling of" or "response to"')
     hazard: Literal['none', 'emergency', 'damp and mould', 'other hazard']
-    stage: Literal['no complaint yet', 'waiting for the first answer', 'first answer received', 'waiting for the final answer',
-                   'final answer received'] = Field(description='how far the formal complaint is')
     hazard_reported: FullDate = Field(None, description='the landlord was first told about the hazard')
     hazard_investigated: FullDate = Field(None, description='the landlord, a surveyor or an inspector looked at the hazard')
     summary_received: FullDate = Field(None, description='the tenant received the written result of that inspection')
@@ -53,9 +51,6 @@ Hazard:
 - damp and mould
 - other hazard: a danger from cold, heat, falls, fire, electrics, a weak structure, pests or poor hygiene
 - none: anything else
-
-Stage: reporting a problem is not a complaint. A complaint starts when the tenant says they complained formally or in writing.
-"First answer" means stage 1. "Waiting for the final answer" means that the tenant has asked for stage 2.
 
 Dates:
 - Fill in a date only if the tenant gives the exact day, or if you can work it out from today, as with "yesterday".
@@ -93,10 +88,11 @@ def case_reader(llm):
 LETTER_PROMPT = ChatPromptTemplate([
     ('system', '''You write a letter for a tenant in England. The letter must {purpose}. Today is {today:%d %B %Y}.
 
-- Use only what the tenant says and the deadlines you are given. Do not add facts, dates, laws or amounts of money.
-- Say what is wrong, how it affects the tenant, which deadlines were missed and under which rules, and what should happen now.
-- If no deadlines are given, do not mention deadlines.
-- Be polite, plain and firm. Use fewer than 250 words.
+- Use only what the tenant says and the deadlines you are given. Do not add facts, feelings, effects, dates, laws or amounts.
+- Say what is wrong and what should happen now. Ask for action, not for advice.
+- Say how it affects the tenant only if the tenant says so. Name the missed deadlines and their rules only if any are given.
+- If you are asked for a change, make only that change and keep everything else.
+- Be polite, plain and firm. Use fewer than 250 words. Start with today's date.
 - Write [your name], [your address] and [landlord's name] where they belong.
 - Answer with the letter only.'''),
     ('human', '''What the tenant says:

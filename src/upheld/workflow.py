@@ -16,6 +16,7 @@ class Stage(NamedTuple):
     waiting_for: str = ''  # the duty that is certainly not done yet
 
 
+# How far the formal complaint is. The tenant chooses it, because the LLM couldn't tell a reply from an answer to a complaint
 STAGES = {
     'no complaint yet': Stage('make a formal complaint to the landlord', []),
     'waiting for the first answer': Stage(
@@ -42,6 +43,7 @@ MIN_WORDS = 50  # the shortest story that the model was trained on
 class State(TypedDict, total=False):
     message: str  # everything said so far, with our questions
     story: str  # only the tenant's words
+    stage: str  # one of STAGES
     today: date
     case: dict
     report: dict
@@ -49,9 +51,9 @@ class State(TypedDict, total=False):
     changes: str
 
 
-def questions(case, story, message):
+def questions(case, stage, story, message):
     """What we still need to ask. Each question is asked only once."""
-    dates = list(STAGES[case['stage']].dates)
+    dates = list(STAGES[stage].dates)
     if case['hazard'] == 'emergency':
         dates += ['hazard_reported', 'made_safe']
     elif case['hazard'] != 'none':
@@ -64,10 +66,10 @@ def questions(case, story, message):
     return [question for question in asked if question not in message]
 
 
-def proven(deadlines, case):
+def proven(deadlines, case, stage):
     """A missing date may only be unknown. Keep a deadline if we know when it was met, or if we know that it wasn't."""
     return [line for line in deadlines
-            if line['done'] or line['duty'] == STAGES[case['stage']].waiting_for
+            if line['done'] or line['duty'] == STAGES[stage].waiting_for
             or (line['law'] == AWAAB and 'made_safe' not in case)]
 
 
@@ -80,7 +82,7 @@ def build_workflow(read_case, write_letter, chances, index):
 
     def confirm(state):
         """Stop and show the facts. An answer adds to the message and is read again. No answer means the facts are right."""
-        asked = questions(state['case'], state['story'], state['message'])
+        asked = questions(state['case'], state['stage'], state['story'], state['message'])
         answer = interrupt({'case': state['case'], 'questions': asked})
         if not answer:
             return Command(goto='check')
@@ -90,14 +92,14 @@ def build_workflow(read_case, write_letter, chances, index):
 
     def check(state):
         """Our own code and model. No LLM."""
-        case, story, today = state['case'], state['story'], state['today']
+        case, stage, story, today = state['case'], state['stage'], state['story'], state['today']
         similar = search(story, index, k=300)
         paid = similar[(similar['level'] > 0) & similar['compensation'].notna()].head(20)['compensation']
         enough = case['issues'] and len(story.split()) >= MIN_WORDS
         hazard = None if case['hazard'] == 'none' else case['hazard']
         report = {
-            'purpose': STAGES[case['stage']].purpose,
-            'deadlines': proven(find_deadlines(case, hazard, today), case),
+            'purpose': STAGES[stage].purpose,
+            'deadlines': proven(find_deadlines(case, hazard, today), case, stage),
             'chances': dict(zip(case['issues'], chances(case['issues'], story, today.year))) if enough else {},
             'payments': paid.quantile([0.25, 0.75]).round().tolist(),
             'similar': similar.head(3)[['url', 'level', 'compensation']].to_dict('records'),
